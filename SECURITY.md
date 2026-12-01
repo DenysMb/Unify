@@ -42,14 +42,7 @@ Unify is a web application aggregator that loads user-configured web services in
 
 ### Permission Handling
 
-Unify automatically grants certain browser permissions to ensure web services work properly:
-- Geolocation
-- Media capture (audio/video)
-- Screen/window sharing
-- Notifications
-- Clipboard access
-
-These permissions are granted automatically for convenience, as users have explicitly configured the services they want to use.
+Unify asks before granting website permissions, including location, camera, microphone, notifications, and clipboard access. Requests identify the requesting origin and current page. Permission is granted for the current request by default; users can explicitly remember a grant for the same origin, service, and profile. Remembered grants can be revoked under **Settings → Website Permissions**. Revocation affects future requests; reload the page to stop an existing capture session. Screen sharing also requires selecting a screen or window.
 
 ### Data Storage
 

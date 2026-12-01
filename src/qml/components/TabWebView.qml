@@ -13,6 +13,8 @@ WebEngineView {
     property string serviceId: ""
     property url initialUrl: "about:blank"
     property WebEngineProfile webProfile
+    property var permissionBroker
+    property string permissionScope: ""
     // Shared WebChannel carrying the TLS proxy bridge
     property var sharedWebChannel
     property bool isMuted: false
@@ -52,17 +54,22 @@ WebEngineView {
     settings.fullScreenSupportEnabled: true
 
     onPermissionRequested: function (permission) {
-        var requiredPermissions = [WebEnginePermission.PermissionType.Geolocation, WebEnginePermission.PermissionType.MediaAudioCapture, WebEnginePermission.PermissionType.MediaVideoCapture, WebEnginePermission.PermissionType.MediaAudioVideoCapture, WebEnginePermission.PermissionType.Notifications, WebEnginePermission.PermissionType.DesktopVideoCapture, WebEnginePermission.PermissionType.DesktopAudioVideoCapture, WebEnginePermission.PermissionType.MouseLock, WebEnginePermission.PermissionType.ClipboardReadWrite];
-
-        if (requiredPermissions.indexOf(permission.permissionType) >= 0) {
-            permission.grant();
-        } else {
+        if (webView.permissionBroker)
+            webView.permissionBroker.request(permission, webView.permissionScope, webView);
+        else
             permission.deny();
-        }
+    }
+
+    Component.onDestruction: {
+        if (webView.permissionBroker)
+            webView.permissionBroker.cancelForView(webView);
     }
 
     onLoadingChanged: function (loadRequest) {
         if (loadRequest.status === WebEngineView.LoadStartedStatus) {
+            if (webView.permissionBroker)
+                webView.permissionBroker.cancelForView(webView);
+            desktopMediaDialog.close();
             var isChrome = webView.webProfile && webView.webProfile.httpUserAgent.indexOf("Chrome") !== -1;
             webView.runJavaScript(AntiDetection.getScript(isChrome));
         }
@@ -91,6 +98,8 @@ WebEngineView {
                 var popup = popupComponent.createObject(null, {
                     "parentService": webView.serviceId,
                     "webProfile": webView.webProfile,
+                    "permissionBroker": webView.permissionBroker,
+                    "permissionScope": webView.permissionScope,
                     "sharedWebChannel": webView.sharedWebChannel
                 });
                 if (popup) {
@@ -119,12 +128,13 @@ WebEngineView {
         webView.fullscreenRequested(webView, request.toggleOn);
     }
 
+    DesktopMediaDialog {
+        id: desktopMediaDialog
+        pageUrl: webView.url
+    }
+
     onDesktopMediaRequested: function (request) {
-        var dialog = Qt.createComponent("DesktopMediaDialog.qml");
-        if (dialog.status === Component.Ready) {
-            var dialogInstance = dialog.createObject(webView);
-            dialogInstance.show(request);
-        }
+        desktopMediaDialog.show(request);
     }
 
     onPrintRequested: function () {

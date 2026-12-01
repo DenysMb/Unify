@@ -7,61 +7,84 @@ Kirigami.Dialog {
     id: root
 
     property var mediaRequest: null
+    property url pageUrl: ""
 
     title: i18n("Share Your Screen")
     standardButtons: Kirigami.Dialog.Cancel
     preferredWidth: Kirigami.Units.gridUnit * 20
     padding: Kirigami.Units.largeSpacing
 
-    onRejected: {
+    onClosed: {
+        if (mediaRequest)
+            mediaRequest.cancel();
+        mediaRequest = null;
+    }
+
+    Component.onDestruction: {
         if (mediaRequest)
             mediaRequest.cancel();
     }
 
-    onClosed: {
-        mediaRequest = null;
-    }
-
     function show(request) {
+        if (mediaRequest)
+            mediaRequest.cancel();
         mediaRequest = request;
         open();
     }
 
+    function selectSource(model, row, isScreen) {
+        if (!mediaRequest || !model)
+            return;
+        var selected = model.index(row, 0);
+        if (!selected.valid)
+            return;
+        var request = mediaRequest;
+        mediaRequest = null;
+        if (isScreen)
+            request.selectScreen(selected);
+        else
+            request.selectWindow(selected);
+        close();
+    }
+
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
-
         QQC2.Label {
             Layout.fillWidth: true
-            text: i18n("What do you want to share?")
+            text: i18n("Choose a screen or window to share:")
             wrapMode: Text.WordWrap
-            horizontalAlignment: Text.AlignHCenter
         }
-
-        QQC2.Button {
+        QQC2.Label {
             Layout.fillWidth: true
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 4
-            icon.name: "window"
-            text: i18n("A Window")
-            onClicked: {
-                if (root.mediaRequest && root.mediaRequest.windowsModel) {
-                    var modelIndex = root.mediaRequest.windowsModel.index(0, 0);
-                    root.mediaRequest.selectWindow(modelIndex);
-                    root.close();
-                }
+            text: i18nc("@info", "Page: %1", root.pageUrl.toString())
+            wrapMode: Text.Wrap
+        }
+        QQC2.Label { text: i18nc("@title:group", "Screens") }
+        ListView {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(contentHeight, Kirigami.Units.gridUnit * 8)
+            clip: true
+            model: root.mediaRequest ? root.mediaRequest.screensModel : null
+            delegate: QQC2.ItemDelegate {
+                required property int index
+                required property var model
+                width: ListView.view.width
+                text: model.display
+                onClicked: root.selectSource(root.mediaRequest.screensModel, index, true)
             }
         }
-
-        QQC2.Button {
+        QQC2.Label { text: i18nc("@title:group", "Windows") }
+        ListView {
             Layout.fillWidth: true
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 4
-            icon.name: "monitor"
-            text: i18n("A Screen")
-            onClicked: {
-                if (root.mediaRequest && root.mediaRequest.screensModel) {
-                    var modelIndex = root.mediaRequest.screensModel.index(0, 0);
-                    root.mediaRequest.selectScreen(modelIndex);
-                    root.close();
-                }
+            Layout.preferredHeight: Math.min(contentHeight, Kirigami.Units.gridUnit * 8)
+            clip: true
+            model: root.mediaRequest ? root.mediaRequest.windowsModel : null
+            delegate: QQC2.ItemDelegate {
+                required property int index
+                required property var model
+                width: ListView.view.width
+                text: model.display
+                onClicked: root.selectSource(root.mediaRequest.windowsModel, index, false)
             }
         }
     }

@@ -20,6 +20,7 @@ Item {
     property string currentWorkspace: ""
     // Profile provided by Main.qml (persistent)
     property WebEngineProfile webProfile
+    property var permissionBroker
     // Callback to update badge from title
     property var onTitleUpdated: null
     // Callback to update badge from content (querySelector)
@@ -416,6 +417,8 @@ Item {
             "initialUrl": initialUrl,
             "configuredUrl": serviceData.url,
             "webProfile": profileToUse,
+            "permissionBroker": root.permissionBroker,
+            "permissionScope": JSON.stringify([profileToUse.storageName, serviceData.workspace || "", serviceData.id]),
             "sharedWebChannel": root.sharedWebChannel,
             "isServiceDisabled": root.isDisabled(serviceData.id),
             "isMuted": root.mutedServices && root.mutedServices.hasOwnProperty(serviceData.id),
@@ -635,6 +638,7 @@ Item {
             offTheRecord: false
             httpCacheType: WebEngineProfile.DiskHttpCache
             persistentCookiesPolicy: WebEngineProfile.ForcePersistentCookies
+            persistentPermissionsPolicy: WebEngineProfile.PersistentPermissionsPolicy.AskEveryTime
 
             Component.onCompleted: {
                 if (typeof tlsProxyShimSource !== "undefined" && tlsProxyShimSource !== "") {

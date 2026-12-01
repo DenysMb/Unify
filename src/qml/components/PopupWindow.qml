@@ -11,6 +11,8 @@ Window {
     property string parentService: ""
     property alias webView: webEngineView
     property WebEngineProfile webProfile
+    property var permissionBroker
+    property string permissionScope: ""
     // Shared WebChannel carrying the TLS proxy bridge
     property var sharedWebChannel
 
@@ -85,22 +87,23 @@ Window {
         // Track window state for proper restore on exit
         property bool _wasWindowFullScreenBeforeRequest: false
 
-        // Handle permission requests (similar to main ServiceWebView)
         onPermissionRequested: function (permission) {
-            var authPermissions = [WebEnginePermission.PermissionType.ClipboardReadWrite, WebEnginePermission.PermissionType.Notifications];
-
-            if (authPermissions.indexOf(permission.permissionType) >= 0) {
-                permission.grant();
-                console.log("✅ Auth popup permission granted:", permission.permissionType);
-            } else {
+            if (popupWindow.permissionBroker)
+                popupWindow.permissionBroker.request(permission, popupWindow.permissionScope, webEngineView);
+            else
                 permission.deny();
-                console.log("❌ Auth popup permission denied:", permission.permissionType);
-            }
+        }
+
+        Component.onDestruction: {
+            if (popupWindow.permissionBroker)
+                popupWindow.permissionBroker.cancelForView(webEngineView);
         }
 
         onLoadingChanged: function (loadRequest) {
             // Inject anti-detection script as early as possible
             if (loadRequest.status === WebEngineView.LoadStartedStatus) {
+                if (popupWindow.permissionBroker)
+                    popupWindow.permissionBroker.cancelForView(webEngineView);
                 webEngineView.runJavaScript(AntiDetection.getScript());
             }
             if (loadRequest.status === WebEngineView.LoadSucceededStatus) {

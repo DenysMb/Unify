@@ -588,6 +588,7 @@ Kirigami.ApplicationWindow {
         // Cache and cookie settings
         httpCacheType: WebEngineProfile.DiskHttpCache
         persistentCookiesPolicy: WebEngineProfile.ForcePersistentCookies
+        persistentPermissionsPolicy: WebEngineProfile.PersistentPermissionsPolicy.AskEveryTime
 
         onPresentNotification: function (notification) {
             if (notificationPresenter) {
@@ -756,6 +757,7 @@ Kirigami.ApplicationWindow {
     Component {
         id: settingsPageComponent
         SettingsPage {
+            permissionBroker: permissionDialog
             onExportRequested: {
                 if (configManager) configManager.exportConfigViaDialog();
             }
@@ -1407,6 +1409,7 @@ Kirigami.ApplicationWindow {
                             globalMute: root.globalMute
                             serviceTabs: configManager ? configManager.serviceTabs : ({})
                             webProfile: persistentProfile
+                            permissionBroker: permissionDialog
                             sharedWebChannel: unifyWebChannel
                             workspaceIsolatedStorage: configManager ? configManager.workspaceIsolatedStorage : ({})
                             onTitleUpdated: root.updateBadgeFromTitle
