@@ -21,7 +21,7 @@ Unify is a native KDE application that brings your favorite web services to the 
 - **Desktop integrations** - Native notifications, screen sharing, media capture support
 - **DRM content support** - Play protected content from Spotify, Netflix, Prime Video, and Tidal with Widevine
 - **Privacy controls** - Isolated profiles option for separate cookies and storage per service
-- **Auto-granted permissions** - Seamless experience with pre-configured permissions for your services
+- **Permission controls** - Choose whether websites can use sensitive capabilities, and revoke remembered decisions
 - **Native KDE integration** - Built with Qt/QML and Kirigami for seamless Plasma desktop experience
 - **Persistent sessions** - Your login sessions and preferences are saved between restarts
 
@@ -55,15 +55,11 @@ All you need to do is go to `Tips > Install Widevine`.
 
 ## Permissions & Privacy
 
-Unify automatically grants certain browser permissions to configured services for seamless functionality:
+Unify asks before allowing website permissions such as location, camera, microphone, notifications, and clipboard access. The request identifies the requesting origin and the current page. Permissions are granted for the current request by default; choosing to remember a permission allows later requests from the same origin, service, and profile.
 
-- Geolocation
-- Media capture (audio/video)
-- Screen and window sharing
-- Notifications
-- Clipboard access
+Use **Settings → Website Permissions** to review and revoke remembered permissions. Revocation affects future requests; reload the page to stop an existing capture session. Screen sharing also requires selecting a specific screen or window.
 
-These permissions are auto-granted because users have explicitly chosen to add and use each service. If you need more isolation between services, you can enable `isolatedProfile: true` for a service to use separate cookies and storage.
+For additional cookie and storage isolation, enable `isolatedProfile: true` for a service.
 
 **Data Storage:**
 - Cookies and localStorage are persisted via Qt's WebEngineProfile

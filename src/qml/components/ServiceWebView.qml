@@ -15,6 +15,8 @@ Item {
     property url initialUrl: "about:blank"
     property url configuredUrl: "about:blank"
     property WebEngineProfile webProfile
+    property var permissionBroker
+    property string permissionScope: ""
     property bool isServiceDisabled: false
     property var onTitleUpdated: null
     property var notificationCountCallback: null
@@ -154,6 +156,8 @@ Item {
             "serviceId": view.serviceId,
             "initialUrl": url,
             "webProfile": view.webProfile,
+            "permissionBroker": view.permissionBroker,
+            "permissionScope": view.permissionScope,
             "sharedWebChannel": view.sharedWebChannel,
             "isMuted": view.isMuted,
             "globalMute": view.globalMute,
