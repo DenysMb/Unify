@@ -69,6 +69,17 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.9.0" date="2026-12-02">
+      <description>
+        <p>This release adds controls for website permissions:</p>
+        <ul>
+          <li>Ask before granting supported website permissions, with an option to remember a decision</li>
+          <li>Review and revoke remembered permissions in settings</li>
+          <li>Choose a screen or window when sharing desktop content</li>
+          <li>Update the Flatpak runtime to KDE Platform 6.11</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.8.1" date="2026-08-19">
       <description>
         <p>This release fixes logins on services protected by Cloudflare, including Standard Notes and Discord QR-code sign-in with hCaptcha:</p>

@@ -11,6 +11,9 @@ WebEngineView {
 
     property string tabId: ""
     property string serviceId: ""
+    readonly property var serviceData: typeof configManager !== "undefined" && configManager
+        ? configManager.services.find(function (service) { return service.id === webView.serviceId; })
+        : null
     property url initialUrl: "about:blank"
     property WebEngineProfile webProfile
     property var permissionBroker
@@ -131,6 +134,8 @@ WebEngineView {
     DesktopMediaDialog {
         id: desktopMediaDialog
         pageUrl: webView.url
+        serviceName: webView.serviceData ? webView.serviceData.title : ""
+        workspaceName: webView.serviceData ? webView.serviceData.workspace : ""
     }
 
     onDesktopMediaRequested: function (request) {

@@ -144,10 +144,37 @@ TestCase {
     function test_desktopSourceSelection() {
         var request = mediaRequestComponent.createObject(testCase);
         desktopDialog.show(request);
-        desktopDialog.selectSource(sourceModel, 2, false);
-        compare(request.selectedWindow, 2);
+        findChild(desktopDialog, "windowOption").clicked();
+        compare(request.selectedWindow, 0);
         compare(request.selectedScreen, -1);
         compare(request.cancellations, 0);
+        request.destroy();
+    }
+
+    function test_desktopScreenSelection() {
+        var request = mediaRequestComponent.createObject(testCase);
+        desktopDialog.show(request);
+        var option = findChild(desktopDialog, "screenOption");
+        compare(option.icon.name, "monitor-symbolic");
+        option.clicked();
+        compare(request.selectedScreen, 0);
+        compare(request.selectedWindow, -1);
+        compare(request.cancellations, 0);
+        request.destroy();
+    }
+
+    function test_desktopServiceContext() {
+        var request = mediaRequestComponent.createObject(testCase);
+        desktopDialog.serviceName = "Discord";
+        desktopDialog.workspaceName = "Personal";
+        desktopDialog.pageUrl = "https://discord.com/channels/example";
+        desktopDialog.show(request);
+        var serviceInfo = findChild(desktopDialog, "serviceInfo");
+        compare(serviceInfo.text, "Discord");
+        verify(serviceInfo.font.underline);
+        verify(serviceInfo.activeFocusOnTab);
+        compare(findChild(desktopDialog, "workspaceInfo").text, "Personal");
+        desktopDialog.close();
         request.destroy();
     }
 
