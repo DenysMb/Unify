@@ -5,10 +5,13 @@ import "../qml/settings" as Settings
 TestCase {
     name: "SettingsPermissions"
     when: windowShown
+    visible: true
     width: 600
     height: 600
 
-    function i18nc(context, text) { return text; }
+    function i18nc(context, text, first, second) {
+        return text.replace("%1", first).replace("%2", second);
+    }
 
     QtObject {
         id: store
@@ -65,11 +68,8 @@ TestCase {
         compare(broker.lastRevocation.type, 1);
         var details = findChild(page, "technicalDetails");
         verify(details !== null);
-        verify(!details.expanded);
-        details.button.clicked();
-        verify(details.expanded);
-        details.button.clicked();
-        verify(!details.expanded);
+        verify(details.visible);
+        compare(details.text, "Profile: shared\nService ID: a");
         store.grants = [];
     }
 }

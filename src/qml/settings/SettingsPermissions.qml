@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import org.kde.kirigamiaddons.formcard as FormCard
 
 Kirigami.ScrollablePage {
     id: root
@@ -80,7 +79,7 @@ Kirigami.ScrollablePage {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Kirigami.Units.smallSpacing
+                        spacing: Kirigami.Units.largeSpacing
 
                         Item {
                             id: serviceIcon
@@ -155,7 +154,7 @@ Kirigami.ScrollablePage {
                             Controls.Label {
                                 Layout.fillWidth: true
                                 visible: card.modelData.scope !== null
-                                text: card.modelData.scope ? i18nc("@label", "Workspace: %1", card.modelData.scope[1]) : ""
+                                text: card.modelData.scope ? card.modelData.scope[1] : ""
                                 color: Kirigami.Theme.disabledTextColor
                                 wrapMode: Text.Wrap
                             }
@@ -196,16 +195,17 @@ Kirigami.ScrollablePage {
                         }
                     }
 
-                    FormCard.FormDelegateCollapsible {
-                        id: details
-                        objectName: "technicalDetails"
-                        text: i18nc("@action:button", "Technical details")
+                    Kirigami.Separator {
+                        Layout.fillWidth: true
+                    }
 
-                        FormCard.FormTextDelegate {
-                            text: card.modelData.scope
-                                ? i18nc("@info", "Profile: %1\nService ID: %2", card.modelData.scope[0], card.modelData.scope[2])
-                                : i18nc("@info", "Unrecognized permission scope: %1", card.modelData.key)
-                        }
+                    Controls.Label {
+                        objectName: "technicalDetails"
+                        Layout.fillWidth: true
+                        wrapMode: Text.WrapAnywhere
+                        text: card.modelData.scope
+                            ? i18nc("@info", "Profile: %1\nService ID: %2", card.modelData.scope[0], card.modelData.scope[2])
+                            : i18nc("@info", "Unrecognized permission scope: %1", card.modelData.key)
                     }
                 }
             }
