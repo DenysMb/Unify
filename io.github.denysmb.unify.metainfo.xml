@@ -69,6 +69,15 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.9.1" date="2026-12-03">
+      <description>
+        <p>This release fixes spell checking in web services:</p>
+        <ul>
+          <li>Fixed spell checking not working in services such as WhatsApp Web by enabling the Qt WebEngine spell checker on all profiles</li>
+          <li>Spell checking now follows the system locale, using the dictionaries shipped with the Flatpak runtime</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.9.0" date="2026-12-02">
       <description>
         <p>This release adds controls for website permissions:</p>
