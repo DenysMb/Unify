@@ -36,6 +36,8 @@ if(QML_TEST_RUNNER)
     set_tests_properties(permissiondialogtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
     add_test(NAME settingspermissionstest COMMAND ${QML_TEST_RUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_settingspermissions.qml)
     set_tests_properties(settingspermissionstest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+    add_test(NAME spellchecktest COMMAND ${QML_TEST_RUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_spellcheck.qml)
+    set_tests_properties(spellchecktest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
     if(Python3_EXECUTABLE)
         add_test(NAME webenginepermissiontest COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/run_webengine_permission_test.py ${QML_TEST_RUNNER}
             ${CMAKE_CURRENT_SOURCE_DIR}/tst_webenginelegacy.qml

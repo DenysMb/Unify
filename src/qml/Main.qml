@@ -11,6 +11,7 @@ import org.kde.kirigami as Kirigami
 // Note: QML files are flattened into module root by CMake.
 // Use types directly and import JS by its root alias.
 import "Services.js" as Services
+import "SpellCheck.js" as SpellCheck
 
 // Provides basic features needed for all kirigami applications
 Kirigami.ApplicationWindow {
@@ -600,6 +601,9 @@ Kirigami.ApplicationWindow {
         httpUserAgent: root.defaultUserAgent
 
         httpAcceptLanguage: "en-US,en;q=0.9"
+
+        spellCheckEnabled: true
+        spellCheckLanguages: SpellCheck.languages()
 
         // Cache and cookie settings
         httpCacheType: WebEngineProfile.DiskHttpCache

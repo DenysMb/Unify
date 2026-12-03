@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtWebEngine
+import "SpellCheck.js" as SpellCheck
 
 import "./" as Components
 import org.kde.kirigami as Kirigami
@@ -640,6 +641,8 @@ Item {
         WebEngineProfile {
             // storageName and httpUserAgent will be set when creating the object
             offTheRecord: false
+            spellCheckEnabled: true
+            spellCheckLanguages: SpellCheck.languages()
             httpCacheType: WebEngineProfile.DiskHttpCache
             persistentCookiesPolicy: WebEngineProfile.ForcePersistentCookies
             persistentPermissionsPolicy: WebEngineProfile.PersistentPermissionsPolicy.AskEveryTime

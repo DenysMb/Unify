@@ -15,6 +15,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QRegularExpression>
@@ -184,6 +185,8 @@ int main(int argc, char *argv[])
     defaultProf->setHttpCacheType(QWebEngineProfile::DiskHttpCache);
     defaultProf->setPersistentCookiesPolicy(QWebEngineProfile::ForcePersistentCookies);
     defaultProf->setPersistentPermissionsPolicy(QWebEngineProfile::PersistentPermissionsPolicy::AskEveryTime);
+    defaultProf->setSpellCheckEnabled(true);
+    defaultProf->setSpellCheckLanguages({QLocale::system().name()});
 
     // Derive the Chrome UA from the real Chromium version embedded in this QtWebEngine build.
     // The UA HTTP header must match the actual Chromium version, otherwise TLS JA4 / HTTP2 /
