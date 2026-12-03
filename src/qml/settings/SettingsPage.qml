@@ -17,6 +17,8 @@ Kirigami.ScrollablePage {
     Kirigami.ColumnView.minimumWidth: Kirigami.Units.gridUnit * 12
     Kirigami.ColumnView.maximumWidth: Kirigami.Units.gridUnit * 22
 
+    property var permissionBroker
+
     signal exportRequested
     signal importRequested
 
@@ -33,6 +35,11 @@ Kirigami.ScrollablePage {
     Component {
         id: networkPage
         SettingsNetwork {}
+    }
+
+    Component {
+        id: permissionsPage
+        SettingsPermissions { permissionBroker: root.permissionBroker }
     }
 
     Component {
@@ -99,6 +106,19 @@ Kirigami.ScrollablePage {
 
         FormCard.FormDelegateSeparator {
             above: networkButton
+            below: permissionsButton
+        }
+
+        FormCard.FormButtonDelegate {
+            id: permissionsButton
+            text: i18nc("@action:button", "Website Permissions")
+            description: i18nc("@info:whatsthis", "Review and revoke remembered permissions")
+            icon.name: "security-high"
+            onClicked: Kirigami.PageStack.push(permissionsPage)
+        }
+
+        FormCard.FormDelegateSeparator {
+            above: permissionsButton
             below: widevineButton
         }
 

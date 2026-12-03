@@ -13,6 +13,8 @@ target_sources(unify
     main.cpp
     core/configmanager.cpp
     core/configmanager.h
+    core/permissionstore.cpp
+    core/permissionstore.h
     core/notificationpresenter.cpp
     core/notificationpresenter.h
     core/tlsproxybridge.cpp
@@ -57,6 +59,7 @@ ecm_target_qml_sources(unify
     qml/settings/SettingsAppearance.qml
     qml/settings/SettingsBehavior.qml
     qml/settings/SettingsNetwork.qml
+    qml/settings/SettingsPermissions.qml
     qml/settings/SettingsWidevine.qml
     qml/utils/Services.js
     qml/utils/AntiDetection.js

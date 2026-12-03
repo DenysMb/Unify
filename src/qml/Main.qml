@@ -627,6 +627,7 @@ Kirigami.ApplicationWindow {
         // Cache and cookie settings
         httpCacheType: WebEngineProfile.DiskHttpCache
         persistentCookiesPolicy: WebEngineProfile.ForcePersistentCookies
+        persistentPermissionsPolicy: WebEngineProfile.PersistentPermissionsPolicy.AskEveryTime
 
         onPresentNotification: function (notification) {
             if (notificationPresenter) {
@@ -649,7 +650,9 @@ Kirigami.ApplicationWindow {
                 shim.sourceCode = tlsProxyShimSource;
                 shim.injectionPoint = WebEngineScript.DocumentCreation;
                 shim.worldId = WebEngineScript.MainWorld;
-                shim.runsOnSubFrames = false;
+                // Subframes included: captcha providers (hCaptcha) run inside
+                // cross-origin iframes and need the proxy as well
+                shim.runsOnSubFrames = true;
                 userScripts.insert(shim);
             }
         }
@@ -807,6 +810,7 @@ Kirigami.ApplicationWindow {
     Component {
         id: settingsPageComponent
         SettingsPage {
+            permissionBroker: permissionDialog
             onExportRequested: {
                 if (configManager) configManager.exportConfigViaDialog();
             }
@@ -1459,6 +1463,7 @@ Kirigami.ApplicationWindow {
                             serviceTabs: configManager ? configManager.serviceTabs : ({})
                             webProfile: persistentProfile
                             downloadRequestedCallback: root.handleDownloadRequested
+                            permissionBroker: permissionDialog
                             sharedWebChannel: unifyWebChannel
                             workspaceIsolatedStorage: configManager ? configManager.workspaceIsolatedStorage : ({})
                             onTitleUpdated: root.updateBadgeFromTitle

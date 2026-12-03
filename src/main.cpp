@@ -1,5 +1,6 @@
 #include "core/configmanager.h"
 #include "core/notificationpresenter.h"
+#include "core/permissionstore.h"
 #include "core/tlsproxybridge.h"
 #include "ui/trayiconmanager.h"
 #include "utils/faviconcache.h"
@@ -182,6 +183,7 @@ int main(int argc, char *argv[])
     // Configure persistence settings
     defaultProf->setHttpCacheType(QWebEngineProfile::DiskHttpCache);
     defaultProf->setPersistentCookiesPolicy(QWebEngineProfile::ForcePersistentCookies);
+    defaultProf->setPersistentPermissionsPolicy(QWebEngineProfile::PersistentPermissionsPolicy::AskEveryTime);
 
     // Derive the Chrome UA from the real Chromium version embedded in this QtWebEngine build.
     // The UA HTTP header must match the actual Chromium version, otherwise TLS JA4 / HTTP2 /
@@ -271,11 +273,15 @@ int main(int argc, char *argv[])
         tlsProxyShim.setSourceCode(tlsProxyShimSource);
         tlsProxyShim.setInjectionPoint(QWebEngineScript::DocumentCreation);
         tlsProxyShim.setWorldId(QWebEngineScript::MainWorld);
-        tlsProxyShim.setRunsOnSubFrames(false);
+        // Subframes included: captcha providers (hCaptcha) run inside cross-origin
+        // iframes and must route their own requests through the proxy
+        tlsProxyShim.setRunsOnSubFrames(true);
         defaultProf->scripts()->insert(tlsProxyShim);
     }
 
+    PermissionStore permissionStore(&app);
     QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(QStringLiteral("permissionStore"), &permissionStore);
 
     // Register the notification presenter, config manager, tray icon manager, favicon cache, key event filter, application shortcut manager and file utils with
     // QML context

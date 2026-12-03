@@ -1,9 +1,9 @@
 {
   "app-id": "io.github.denysmb.unify",
   "runtime": "org.kde.Platform",
-  "runtime-version": "6.10",
+  "runtime-version": "6.11",
   "base": "io.qt.qtwebengine.BaseApp",
-  "base-version": "6.10",
+  "base-version": "6.11",
   "sdk": "org.kde.Sdk",
   "command": "unify",
   "finish-args": [
@@ -35,8 +35,18 @@
         },
         {
           "type": "file",
+          "url": "https://files.pythonhosted.org/packages/2e/b5/b341f96f9fa12b28d1150913a1f9007a09a36757c81b4100373c5bdbf78b/curl_cffi-0.16.0-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+          "sha256": "93615d44f23e56c1256700c2e78de4b879310f39a5621828ea7e2a5ecc04bdda"
+        },
+        {
+          "type": "file",
           "url": "https://files.pythonhosted.org/packages/95/95/86342356ff5953b3fb06f7ef7c5bee212d45e770abc7218d451b9148313c/cffi-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
           "sha256": "a931079504ecc49efed7744c476a5c343a92fabf66dec2db95edb1b2fdc770e2"
+        },
+        {
+          "type": "file",
+          "url": "https://files.pythonhosted.org/packages/37/6f/3b5ce4c3b2192d250f04908f2bfd91ef34552ec8f7716a5d4abdb8d67bb2/cffi-2.1.1-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+          "sha256": "f16c709686a78c727bbbf059f92b0bf41c6fc60deec706d2dc19f529175a6125"
         },
         {
           "type": "file",
