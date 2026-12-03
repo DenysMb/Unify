@@ -265,6 +265,22 @@ Kirigami.ApplicationWindow {
         return Services.findById(services, id);
     }
 
+    function handleDownloadRequested(download) {
+        downloadHandler.handle(download);
+    }
+
+    DownloadHandler {
+        id: downloadHandler
+        files: fileUtils
+        confirmDownloads: configManager ? configManager.confirmDownloads : false
+        onCompleted: function (fileName) {
+            root.showPassiveNotification(i18n("Download completed: %1", fileName), "long");
+        }
+        onFailed: function (fileName, reason) {
+            root.showPassiveNotification(i18n("Download failed: %1. %2", fileName, reason), "long");
+        }
+    }
+
     // Function to find serviceId by URL origin
     function findServiceIdByOrigin(originUrl) {
         if (!services || !originUrl)
@@ -605,32 +621,7 @@ Kirigami.ApplicationWindow {
         }
 
         onDownloadRequested: function (download) {
-            if (configManager && configManager.confirmDownloads) {
-                // Show confirmation dialog
-                downloadConfirmDialog.pendingDownload = download;
-                downloadConfirmDialog.fileName = download.suggestedFileName;
-                downloadConfirmDialog.open();
-            } else {
-                // Auto-accept (original behavior)
-                var downloadDirUrl = StandardPaths.writableLocation(StandardPaths.DownloadLocation);
-                var downloadDir = downloadDirUrl.toString().replace("file://", "");
-
-                // Get unique filename to avoid overwriting existing files
-                var fileName = fileUtils.getUniqueFileName(downloadDir, download.suggestedFileName);
-
-                download.downloadDirectory = downloadDir;
-                download.downloadFileName = fileName;
-
-                // Monitor download completion
-                download.isFinishedChanged.connect(function () {
-                    if (download.isFinished) {
-                        var fullPath = downloadDir + "/" + fileName;
-                        root.showPassiveNotification(i18n("Download completed: %1", fileName), "long");
-                    }
-                });
-
-                download.accept();
-            }
+            root.handleDownloadRequested(download);
         }
 
         Component.onCompleted: {
@@ -644,67 +635,6 @@ Kirigami.ApplicationWindow {
                 // cross-origin iframes and need the proxy as well
                 shim.runsOnSubFrames = true;
                 userScripts.insert(shim);
-            }
-        }
-    }
-
-    // Download confirmation dialog
-    Kirigami.Dialog {
-        id: downloadConfirmDialog
-
-        title: i18n("Confirm Download")
-        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
-        preferredWidth: Kirigami.Units.gridUnit * 25
-        padding: Kirigami.Units.largeSpacing
-
-        property var pendingDownload: null
-        property string fileName: ""
-
-        onAccepted: {
-            if (pendingDownload) {
-                // Capture download in local variable for the signal handler
-                var download = pendingDownload;
-                var downloadDirUrl = StandardPaths.writableLocation(StandardPaths.DownloadLocation);
-                var downloadDir = downloadDirUrl.toString().replace("file://", "");
-                var uniqueFileName = fileUtils.getUniqueFileName(downloadDir, fileName);
-
-                download.downloadDirectory = downloadDir;
-                download.downloadFileName = uniqueFileName;
-
-                download.isFinishedChanged.connect(function () {
-                    if (download.isFinished) {
-                        root.showPassiveNotification(i18n("Download completed: %1", uniqueFileName), "long");
-                    }
-                });
-
-                download.accept();
-                pendingDownload = null;
-            }
-        }
-
-        onRejected: {
-            if (pendingDownload) {
-                // Don't call accept() - the download will be discarded
-                pendingDownload = null;
-            }
-        }
-
-        ColumnLayout {
-            spacing: Kirigami.Units.largeSpacing
-
-            Controls.Label {
-                text: i18n("Do you want to download this file?")
-                font.bold: true
-                Layout.fillWidth: true
-            }
-
-            Kirigami.Separator {
-                Layout.fillWidth: true
-            }
-
-            Controls.Label {
-                text: i18n("File: %1", downloadConfirmDialog.fileName)
-                Layout.fillWidth: true
             }
         }
     }
@@ -1413,6 +1343,7 @@ Kirigami.ApplicationWindow {
                             globalMute: root.globalMute
                             serviceTabs: configManager ? configManager.serviceTabs : ({})
                             webProfile: persistentProfile
+                            downloadRequestedCallback: root.handleDownloadRequested
                             permissionBroker: permissionDialog
                             sharedWebChannel: unifyWebChannel
                             workspaceIsolatedStorage: configManager ? configManager.workspaceIsolatedStorage : ({})
@@ -1575,6 +1506,7 @@ Kirigami.ApplicationWindow {
                         globalMute: root.globalMute
                         serviceTabs: configManager ? configManager.serviceTabs : ({})
                         webProfile: persistentProfile
+                        downloadRequestedCallback: root.handleDownloadRequested
                         sharedWebChannel: unifyWebChannel
                         workspaceIsolatedStorage: configManager ? configManager.workspaceIsolatedStorage : ({})
                         onTitleUpdated: root.updateBadgeFromTitle

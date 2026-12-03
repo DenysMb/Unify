@@ -1,5 +1,7 @@
 #include "fileutils.h"
+#include <QDir>
 #include <QFile>
+#include <QFileDialog>
 #include <QFileInfo>
 
 FileUtils::FileUtils(QObject *parent)
@@ -10,6 +12,11 @@ FileUtils::FileUtils(QObject *parent)
 bool FileUtils::fileExists(const QString &filePath)
 {
     return QFile::exists(filePath);
+}
+
+QString FileUtils::chooseDownloadPath(const QString &directory, const QString &fileName)
+{
+    return QFileDialog::getSaveFileName(nullptr, tr("Save File"), QDir(directory).filePath(fileName));
 }
 
 QString FileUtils::getUniqueFileName(const QString &directory, const QString &fileName)

@@ -69,6 +69,16 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.9.2" date="2026-12-03">
+      <description>
+        <p>This release fixes downloads in web services:</p>
+        <ul>
+          <li>Fixed downloads from services and workspaces with isolated profiles</li>
+          <li>Choose where to save files when download confirmation is enabled</li>
+          <li>Report interrupted downloads instead of showing a success message</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.9.1" date="2026-12-03">
       <description>
         <p>This release fixes spell checking in web services:</p>

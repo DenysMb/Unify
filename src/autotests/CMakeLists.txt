@@ -30,6 +30,8 @@ add_test(NAME permissionstoretest COMMAND permissionstoretest)
 
 find_program(QML_TEST_RUNNER NAMES qmltestrunner qmltestrunner6 HINTS "${Qt6_DIR}/../../qt6/bin")
 if(QML_TEST_RUNNER)
+    add_test(NAME downloadhandlertest COMMAND ${QML_TEST_RUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_downloadhandler.qml)
+    set_tests_properties(downloadhandlertest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
     add_test(NAME permissiondialogtest COMMAND ${QML_TEST_RUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_permissiondialog.qml)
     set_tests_properties(permissiondialogtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
     add_test(NAME settingspermissionstest COMMAND ${QML_TEST_RUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_settingspermissions.qml)

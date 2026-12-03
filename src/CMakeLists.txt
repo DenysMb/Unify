@@ -46,6 +46,7 @@ ecm_target_qml_sources(unify
     qml/components/DetachedServiceWindow.qml
     qml/components/PopupWindow.qml
     qml/components/WebViewStack.qml
+    qml/components/DownloadHandler.qml
     qml/components/WorkspacesBar.qml
     qml/components/NowPlayingIndicator.qml
     qml/components/GlobalSwitcher.qml
