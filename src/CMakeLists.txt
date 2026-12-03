@@ -46,6 +46,7 @@ ecm_target_qml_sources(unify
     qml/components/DetachedServiceWindow.qml
     qml/components/PopupWindow.qml
     qml/components/WebViewStack.qml
+    qml/components/DownloadHandler.qml
     qml/components/WorkspacesBar.qml
     qml/components/NowPlayingIndicator.qml
     qml/components/GlobalSwitcher.qml
@@ -71,7 +72,6 @@ target_link_libraries(unify
     Qt6::Qml
     Qt6::Gui
     Qt6::QuickControls2
-    Qt6::QuickDialogs2
     Qt6::Widgets
     Qt6::WebEngineQuick
     Qt6::WebChannel

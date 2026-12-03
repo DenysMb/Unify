@@ -6,7 +6,6 @@ import QtCore
 import QtWebEngine
 import QtWebChannel
 import QtQuick.Controls as Controls
-import QtQuick.Dialogs
 // Controls are used in components; WebEngine used here for profile
 import org.kde.kirigami as Kirigami
 // Note: QML files are flattened into module root by CMake.
@@ -265,41 +264,19 @@ Kirigami.ApplicationWindow {
         return Services.findById(services, id);
     }
 
-    // Shared download handler for every WebEngineProfile (the persistent shared
-    // profile as well as any per-service/per-workspace isolated profiles created
-    // in WebViewStack.qml). Isolated profiles have no confirm dialog of their own,
-    // so they route through here too - otherwise downloadRequested goes unhandled
-    // and QtWebEngine silently discards the download.
     function handleDownloadRequested(download) {
-        if (configManager && configManager.confirmDownloads) {
-            // Let the person choose where to save it, via the native file dialog
-            var downloadDirUrl = StandardPaths.writableLocation(StandardPaths.DownloadLocation);
-            var downloadDir = downloadDirUrl.toString().replace("file://", "");
-            var suggestedName = fileUtils.getUniqueFileName(downloadDir, download.suggestedFileName);
+        downloadHandler.handle(download);
+    }
 
-            downloadSaveDialog.pendingDownload = download;
-            downloadSaveDialog.currentFolder = downloadDirUrl;
-            downloadSaveDialog.selectedFile = "file://" + downloadDir + "/" + suggestedName;
-            downloadSaveDialog.open();
-        } else {
-            // Auto-accept (original behavior)
-            var downloadDirUrl = StandardPaths.writableLocation(StandardPaths.DownloadLocation);
-            var downloadDir = downloadDirUrl.toString().replace("file://", "");
-
-            // Get unique filename to avoid overwriting existing files
-            var fileName = fileUtils.getUniqueFileName(downloadDir, download.suggestedFileName);
-
-            download.downloadDirectory = downloadDir;
-            download.downloadFileName = fileName;
-
-            // Monitor download completion
-            download.isFinishedChanged.connect(function () {
-                if (download.isFinished) {
-                    root.showPassiveNotification(i18n("Download completed: %1", fileName), "long");
-                }
-            });
-
-            download.accept();
+    DownloadHandler {
+        id: downloadHandler
+        files: fileUtils
+        confirmDownloads: configManager ? configManager.confirmDownloads : false
+        onCompleted: function (fileName) {
+            root.showPassiveNotification(i18n("Download completed: %1", fileName), "long");
+        }
+        onFailed: function (fileName, reason) {
+            root.showPassiveNotification(i18n("Download failed: %1. %2", fileName, reason), "long");
         }
     }
 
@@ -654,106 +631,6 @@ Kirigami.ApplicationWindow {
                 // cross-origin iframes and need the proxy as well
                 shim.runsOnSubFrames = true;
                 userScripts.insert(shim);
-            }
-        }
-    }
-
-    // Native "Save File" dialog used when configManager.confirmDownloads is on.
-    // Lets the person pick the destination folder/filename themselves (via the
-    // xdg-desktop-portal file chooser) instead of silently auto-saving to
-    // Downloads with no feedback.
-    FileDialog {
-        id: downloadSaveDialog
-
-        title: i18n("Save File")
-        fileMode: FileDialog.SaveFile
-
-        property var pendingDownload: null
-
-        onAccepted: {
-            if (!pendingDownload)
-                return;
-
-            var download = pendingDownload;
-            pendingDownload = null;
-
-            var chosenPath = decodeURIComponent(selectedFile.toString().replace("file://", ""));
-            var lastSlash = chosenPath.lastIndexOf("/");
-            var chosenDir = chosenPath.substring(0, lastSlash);
-            var chosenFileName = chosenPath.substring(lastSlash + 1);
-
-            download.downloadDirectory = chosenDir;
-            download.downloadFileName = chosenFileName;
-
-            download.isFinishedChanged.connect(function () {
-                if (download.isFinished) {
-                    if (download.state === WebEngineDownloadRequest.DownloadCompleted) {
-                        downloadResultDialog.showResult(true, chosenFileName, chosenDir, "");
-                    } else {
-                        downloadResultDialog.showResult(false, chosenFileName, chosenDir, download.interruptReasonString);
-                    }
-                }
-            });
-
-            download.accept();
-        }
-
-        onRejected: {
-            // Don't call accept() - the download will be discarded
-            pendingDownload = null;
-        }
-    }
-
-    // Success/failure feedback shown after a download finishes - replaces the
-    // old silent auto-save with an explicit modal naming the file location,
-    // or the failure reason if the download didn't complete.
-    Kirigami.Dialog {
-        id: downloadResultDialog
-
-        title: resultSuccess ? i18n("Download Complete") : i18n("Download Failed")
-        standardButtons: Kirigami.Dialog.Ok
-        preferredWidth: Kirigami.Units.gridUnit * 25
-        padding: Kirigami.Units.largeSpacing
-
-        property bool resultSuccess: true
-        property string resultFileName: ""
-        property string resultDir: ""
-        property string resultError: ""
-
-        function showResult(success, fileName, dir, error) {
-            resultSuccess = success;
-            resultFileName = fileName;
-            resultDir = dir;
-            resultError = error;
-            open();
-        }
-
-        ColumnLayout {
-            spacing: Kirigami.Units.largeSpacing
-
-            Controls.Label {
-                text: downloadResultDialog.resultSuccess ? i18n("\"%1\" downloaded successfully.", downloadResultDialog.resultFileName) : i18n("\"%1\" failed to download.", downloadResultDialog.resultFileName)
-                font.bold: true
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-
-            Kirigami.Separator {
-                Layout.fillWidth: true
-            }
-
-            Controls.Label {
-                visible: downloadResultDialog.resultSuccess
-                text: i18n("Location: %1", downloadResultDialog.resultDir)
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-
-            Controls.Label {
-                visible: !downloadResultDialog.resultSuccess && downloadResultDialog.resultError !== ""
-                text: i18n("Reason: %1", downloadResultDialog.resultError)
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
             }
         }
     }
