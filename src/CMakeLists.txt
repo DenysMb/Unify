@@ -63,6 +63,7 @@ ecm_target_qml_sources(unify
     qml/settings/SettingsWidevine.qml
     qml/utils/Services.js
     qml/utils/AntiDetection.js
+    qml/utils/SpellCheck.js
 )
 
 target_link_libraries(unify
